@@ -5509,7 +5509,7 @@ msgstr "Confirmation de rendez-vous"
 
 #: erpnext/crm/doctype/appointment/appointment.py:190
 msgid "Appointment Confirmed"
-msgstr ""
+msgstr "Rendez-vous confirmé"
 
 #. Label of the appointment_details_section (Section Break) field in DocType
 #. 'Appointment Booking Settings'
@@ -5535,7 +5535,7 @@ msgstr ""
 
 #: erpnext/www/book_appointment/index.py:25
 msgid "Appointment Scheduling has been disabled for this site"
-msgstr ""
+msgstr "La prise de rendez-vous a été désactivée sur ce site"
 
 #: erpnext/crm/doctype/appointment_booking_settings/appointment_booking_settings.py:101
 msgid "Appointment Scheduling needs to be enabled for Appointment Booking through portal."
@@ -6924,6 +6924,10 @@ msgstr ""
 #: erpnext/assets/doctype/asset/asset.py:386
 msgid "Available for use date is required"
 msgstr "La date de mise en service est nécessaire"
+
+#: erpnext/www/book_appointment/index.html:36
+msgid "Available time slots"
+msgstr "Créneaux horaires disponibles"
 
 #: erpnext/stock/dashboard/item_dashboard.js:251
 msgid "Available {0}"
@@ -13464,6 +13468,10 @@ msgstr ""
 msgid "Could not find path for {0}"
 msgstr ""
 
+#: erpnext/www/book_appointment/index.js:137
+msgid "Could not load available times. Please try again."
+msgstr "Impossible de charger les créneaux disponibles. Veuillez réessayer."
+
 #: banking/src/components/features/BankStatementImporter/PDF/PDFTableEditor.tsx:101
 msgid "Could not re-extract the table."
 msgstr ""
@@ -18965,6 +18973,10 @@ msgstr "E-mail envoyé au fournisseur {0}"
 #: erpnext/crm/doctype/appointment/appointment.json
 msgid "Email Verified"
 msgstr ""
+
+#: erpnext/www/book_appointment/index.html:65
+msgid "Email address"
+msgstr "Adresse e-mail"
 
 #: erpnext/accounts/doctype/payment_request/payment_request.js:57
 msgid "Email couldn't be sent."
@@ -29848,6 +29860,10 @@ msgstr "Charger tous les critères"
 msgid "Loading Invoices! Please Wait..."
 msgstr ""
 
+#: erpnext/www/book_appointment/index.js:128
+msgid "Loading available times..."
+msgstr "Chargement des créneaux disponibles..."
+
 #: erpnext/public/js/shop_floor/shop_floor.js:987
 msgid "Loading quality checklist..."
 msgstr ""
@@ -38182,6 +38198,10 @@ msgstr "N° de Téléphone"
 msgid "Phone Number"
 msgstr "Numéro de téléphone"
 
+#: erpnext/www/book_appointment/index.html:60
+msgid "Phone number"
+msgstr "Numéro de téléphone"
+
 #. Name of a DocType
 #. Label of the pick_list (Link) field in DocType 'Stock Entry'
 #. Option for the 'From Voucher Type' (Select) field in DocType 'Stock
@@ -38678,7 +38698,7 @@ msgstr "Veuillez vérifier votre identifiant client Plaid et vos valeurs secrèt
 
 #: erpnext/www/book_appointment/index.js:235
 msgid "Please check your email to confirm the appointment"
-msgstr ""
+msgstr "Veuillez consulter vos e-mails pour confirmer le rendez-vous"
 
 #: erpnext/crm/doctype/appointment/appointment.py:185
 msgid "Please check your email to confirm the appointment."
@@ -50369,6 +50389,10 @@ msgstr ""
 msgid "Selected date is"
 msgstr ""
 
+#: erpnext/www/book_appointment/index.js:294
+msgid "Selected date is {0} at {1}"
+msgstr "Date choisie : le {0} à {1}"
+
 #: erpnext/public/js/bulk_transaction_processing.js:33
 msgid "Selected document must be in submitted state"
 msgstr ""
@@ -57294,7 +57318,7 @@ msgstr ""
 
 #: erpnext/www/book_appointment/index.js:95
 msgid "There are no slots available on this date"
-msgstr ""
+msgstr "Aucun créneau disponible à cette date"
 
 #: banking/src/components/features/BankReconciliation/BankTransactionList.tsx:289
 msgid "There are no transactions in the system for the selected bank account and dates that match the filters."
@@ -57971,6 +57995,10 @@ msgstr ""
 #: erpnext/communication/doctype/communication_medium/communication_medium.json
 msgid "Timeslots"
 msgstr "Tranches de temps"
+
+#: erpnext/www/book_appointment/index.html:28
+msgid "Timezone"
+msgstr "Fuseau horaire"
 
 #. Option for the 'Status' (Select) field in DocType 'Purchase Order'
 #. Option for the 'Sales Order Status' (Select) field in DocType 'Production
@@ -63751,6 +63779,10 @@ msgstr ""
 msgid "Your email has been verified and your appointment has been scheduled"
 msgstr ""
 
+#: erpnext/www/book_appointment/index.html:55
+msgid "Your name"
+msgstr "Votre nom"
+
 #: erpnext/patches/v11_0/add_default_dispatch_notification_template.py:22
 #: erpnext/setup/setup_wizard/operations/install_fixtures.py:345
 msgid "Your order is out for delivery!"
@@ -64622,6 +64654,10 @@ msgstr ""
 msgctxt "Do MMMM YYYY"
 msgid "{0} to {1}"
 msgstr "{0} à {1}"
+
+#: erpnext/www/book_appointment/index.js:193
+msgid "{0} to {1} (unavailable)"
+msgstr "{0} à {1} (indisponible)"
 
 #: banking/src/components/features/BankStatementImporter/CSV/StatementDetails.tsx:234
 msgid "{0} transactions will be imported into the system. Please review the details below and click the 'Import' button to proceed."

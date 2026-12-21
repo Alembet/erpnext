@@ -9,7 +9,6 @@ frappe.ready(async () => {
 async function initialise_select_date() {
 	navigate_to_page(1);
 	await get_global_variables();
-	setup_moment_locale();
 	setup_date_picker();
 	setup_timezone_selector();
 	disable_next_button();
@@ -29,13 +28,44 @@ async function get_global_variables() {
 	).message;
 }
 
-// Dates and times are shown to the visitor, so format them in the language of
-// the page rather than in the default English of moment.
-function setup_moment_locale() {
-	const lang = document.documentElement.lang || (frappe.boot && frappe.boot.lang);
-	if (lang) {
-		moment.locale(lang);
+// Dates and times are shown to the visitor, so format them in the language
+// the page is translated into. Intl rather than moment: the website bundle
+// ships moment with its English locale only, so moment.locale("fr") silently
+// stays on "en". frappe.boot.lang rather than <html lang>: with the website
+// language picker on, Frappe rewrites <html lang> to "en" whenever the
+// browser's language (fr-FR) is not an exact enabled code (fr).
+function get_page_lang() {
+	let candidates = [frappe.boot && frappe.boot.lang, document.documentElement.lang, navigator.language];
+	for (let lang of candidates) {
+		if (!lang) continue;
+		try {
+			if (Intl.DateTimeFormat.supportedLocalesOf(lang).length) return lang;
+		} catch (e) {
+			// An invalid language tag throws; try the next source.
+		}
 	}
+	return undefined;
+}
+
+function format_date_long(date_string) {
+	// "YYYY-MM-DD" is a calendar date, not an instant: pin it to UTC on both
+	// sides so no timezone can shift it to the neighbouring day.
+	let [year, month, day] = date_string.split("-").map(Number);
+	return new Intl.DateTimeFormat(get_page_lang(), { dateStyle: "long", timeZone: "UTC" }).format(
+		new Date(Date.UTC(year, month - 1, day))
+	);
+}
+
+function format_wall_time(time_string) {
+	// "HH:mm:ss" is already a wall-clock time in the visitor's timezone.
+	let [hours, minutes] = time_string.split(":").map(Number);
+	return new Intl.DateTimeFormat(get_page_lang(), { timeStyle: "short", timeZone: "UTC" }).format(
+		new Date(Date.UTC(1970, 0, 1, hours, minutes))
+	);
+}
+
+function format_instant_time(date, timezone) {
+	return new Intl.DateTimeFormat(get_page_lang(), { timeStyle: "short", timeZone: timezone }).format(date);
 }
 
 // Mirror user-facing outcomes into the live region of the page. The toast
@@ -212,9 +242,10 @@ function clear_time_slots() {
 
 function get_slot_times(time) {
 	let timezone = document.getElementById("appointment-timezone").value;
-	let start_time = moment(new Date(time)).tz(timezone);
-	let end_time = start_time.clone().add(window.appointment_settings.appointment_duration, "minutes");
-	return { start: start_time.format("LT"), end: end_time.format("LT") };
+	// The server sends "YYYY-MM-DD HH:mm:ss+HH:MM"; only Chrome parses the space.
+	let start_time = new Date(time.replace(" ", "T"));
+	let end_time = new Date(start_time.getTime() + window.appointment_settings.appointment_duration * 60000);
+	return { start: format_instant_time(start_time, timezone), end: format_instant_time(end_time, timezone) };
 }
 
 function get_slot_layout(times) {
@@ -292,8 +323,8 @@ function setup_details_page() {
 	// One translated sentence: split across spans, it pins English word order
 	// onto every other language.
 	slot_text.textContent = __("Selected date is {0} at {1}", [
-		moment(window.selected_date).format("LL"),
-		moment(window.selected_time, "HH:mm:ss").format("LT"),
+		format_date_long(window.selected_date),
+		format_wall_time(window.selected_time),
 	]);
 }
 
@@ -349,32 +380,34 @@ async function submit_appointment() {
 		announce(message);
 		set_submit_pending(button, false, idle_label);
 	};
-	frappe.call({
-		method: "erpnext.www.book_appointment.index.create_appointment",
-		args: {
-			date: window.selected_date,
-			time: window.selected_time,
-			contact: contact,
-			tz: window.selected_timezone,
-		},
-		callback: (response) => {
-			if (!response || !response.message) return;
-			let message =
-				response.message.status == "Unverified"
-					? __("Please check your email to confirm the appointment")
-					: __("Appointment created successfully");
-			frappe.show_alert(message);
-			announce(message);
-			setTimeout(() => {
-				let redirect_url = "/book_appointment";
-				if (window.appointment_settings.success_redirect_url) {
-					redirect_url = `/${window.appointment_settings.success_redirect_url}`;
-				}
-				window.location.href = redirect_url;
-			}, 5000);
-		},
-		error: on_error,
-	}).fail(on_error);
+	frappe
+		.call({
+			method: "erpnext.www.book_appointment.index.create_appointment",
+			args: {
+				date: window.selected_date,
+				time: window.selected_time,
+				contact: contact,
+				tz: window.selected_timezone,
+			},
+			callback: (response) => {
+				if (!response || !response.message) return;
+				let message =
+					response.message.status == "Unverified"
+						? __("Please check your email to confirm the appointment")
+						: __("Appointment created successfully");
+				frappe.show_alert(message);
+				announce(message);
+				setTimeout(() => {
+					let redirect_url = "/book_appointment";
+					if (window.appointment_settings.success_redirect_url) {
+						redirect_url = `/${window.appointment_settings.success_redirect_url}`;
+					}
+					window.location.href = redirect_url;
+				}, 5000);
+			},
+			error: on_error,
+		})
+		.fail(on_error);
 }
 
 function set_submit_pending(button, pending, idle_label) {

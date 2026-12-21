@@ -321,7 +321,10 @@ function setup_search_params() {
 	}
 }
 
-async function submit() {
+// Not named submit(): an inline onsubmit handler resolves a bare "submit" to
+// the form's native HTMLFormElement.submit(), which GET-reloads the page with
+// the contact details in the URL instead of booking.
+async function submit_appointment() {
 	let button = document.getElementById("submit-button");
 	let form = document.querySelector("#customer-form");
 	if (!form.checkValidity()) {
@@ -333,6 +336,19 @@ async function submit() {
 	set_submit_pending(button, true);
 
 	let contact = get_form_data();
+	// The website frappe.call only routes HTTP 417 to `error` (calling
+	// `callback` first, with no message), and drops 5xx and network failures
+	// entirely. Without the guard and .fail() below, a failed booking leaves
+	// the button stuck in its pending state.
+	let failed = false;
+	let on_error = () => {
+		if (failed) return;
+		failed = true;
+		let message = __("Something went wrong, please try again");
+		frappe.show_alert(message);
+		announce(message);
+		set_submit_pending(button, false, idle_label);
+	};
 	frappe.call({
 		method: "erpnext.www.book_appointment.index.create_appointment",
 		args: {
@@ -342,6 +358,7 @@ async function submit() {
 			tz: window.selected_timezone,
 		},
 		callback: (response) => {
+			if (!response || !response.message) return;
 			let message =
 				response.message.status == "Unverified"
 					? __("Please check your email to confirm the appointment")
@@ -356,13 +373,8 @@ async function submit() {
 				window.location.href = redirect_url;
 			}, 5000);
 		},
-		error: () => {
-			let message = __("Something went wrong, please try again");
-			frappe.show_alert(message);
-			announce(message);
-			set_submit_pending(button, false, idle_label);
-		},
-	});
+		error: on_error,
+	}).fail(on_error);
 }
 
 function set_submit_pending(button, pending, idle_label) {
